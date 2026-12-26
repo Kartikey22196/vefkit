@@ -6,6 +6,11 @@ permissions:
   contents: read
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [suite, suite again, archive]
+    name: ${{ matrix.run }}
     runs-on: windows-latest
     timeout-minutes: 8
     steps:
@@ -16,4 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: node windows-check.mjs
+      - if: matrix.run != 'archive'
+        run: npm test
+      - if: matrix.run == 'archive'
+        run: node windows-check.mjs
