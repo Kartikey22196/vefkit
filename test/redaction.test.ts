@@ -182,8 +182,9 @@ test("config and git error messages never print a secret in a path or message", 
     }
 
     // A local remote whose path holds the secret: git's own stderr echoes it.
-    // Relative, because git for Windows takes "C:\\…\\https:\\…" for an ssh host and echoes nothing.
-    execFileSync("git", ["remote", "add", "origin", `./${path.posix.normalize(sample.line)}`], { cwd: repo });
+    // As a file URL: git for Windows takes "C:\\…\\https:\\…" for an ssh host and echoes nothing.
+    const remote = path.join(repo, sample.line).replaceAll("\\", "/");
+    execFileSync("git", ["remote", "add", "origin", `file://${remote.startsWith("/") ? "" : "/"}${remote}`], { cwd: repo });
     const gitErrorCases: (() => unknown)[] = [
       () => pullRebase(repo),
       () => stagedBytes(repo, sample.line),
