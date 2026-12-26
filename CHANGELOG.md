@@ -83,6 +83,9 @@ release notes can credit its author.
   deep: the files past the limit are not loaded) and `mcp/deprecated-transport`
   (`"type": "sse"` in `.mcp.json`; Claude Code documents SSE as deprecated in
   favour of HTTP).
+- Secret scan detects Sentry auth tokens (`sentry-token`: `sntry`, a letter for the
+  kind of token and `_`), such as user and organization tokens.
+  By @Kartikey22196 in #271.
 
 ### Changed
 
