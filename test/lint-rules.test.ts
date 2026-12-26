@@ -407,6 +407,53 @@ test("mcp/unpinned-package reads the package from the launcher's arguments", asy
   for (const spec of ["pkg", "@s/pkg", "pkg@latest", "pkg@^1.2.0", "pkg@~1.2", "pkg@1", "pkg>=1.0", "pkg@next", "pkg==1.*"]) assert.ok(!isPinned(spec), spec);
 });
 
+test("mcp/unpinned-package knows the launchers of two words, and only with their second word", async () => {
+  const { launchedPackages, splitLauncher } = await import("../src/lint/rules/mcp-packages.js");
+  const packages = (line: string) => {
+    const [command, ...rest] = line.split(" ");
+    const { launcher, args } = splitLauncher(command!, rest);
+    return launchedPackages(launcher, args);
+  };
+  for (const launcher of ["pnpm dlx", "yarn dlx", "bun x", "uv tool run", "pipx run"]) {
+    for (const spec of ["pkg", "pkg@latest", "pkg@1.2.3"]) assert.deepEqual(packages(`${launcher} ${spec} --port 1`), [spec], `${launcher} ${spec}`);
+    assert.deepEqual(packages(launcher), [], launcher);
+  }
+  const cases: [string, string[]][] = [
+    ["pnpm --dir /srv dlx --allow-build esbuild pkg", ["pkg"]],
+    ["pnpm dlx --package=a --package b cmd", ["a", "b"]],
+    ["pnpm dlx -y -c pkg", ["pkg"]],
+    ["yarn --cwd /srv dlx -q -p a -p b cmd", ["a", "b"]],
+    ["bun --bun x --registry https://npm.example.com pkg", ["pkg"]],
+    ["bun x -p @s/tools serve", ["@s/tools"]],
+    ["bun x -p=tools@1.6.0 serve", ["tools@1.6.0"]],
+    ["bun x --loglevel silent --reg https://npm.example.com pkg", ["pkg"]],
+    ["uv --preview-features x tool run --python-preference system pkg", ["pkg"]],
+    ["uv --directory /srv tool run --with extra -p 3.12 pkg==1.2.3", ["pkg==1.2.3"]],
+    ["uv tool --quiet run --from tools>=1 serve", ["tools>=1"]],
+    ["pipx run --python 3.12 --with extra pkg", ["pkg"]],
+    ["pipx run --spec pkg==1.2.3 cmd", ["pkg==1.2.3"]],
+    ["pipx run --path tool", []],
+    // a flag of the server is not a flag of the launcher
+    ["pipx run pkg --path /srv", ["pkg"]],
+    ["pnpm --reporter silent dlx --loglevel error --minimum-release-age 1440 pkg", ["pkg"]],
+    ["pnpm dlx pkg@1.2.3 --package other", ["pkg@1.2.3"]],
+    ["yarn dlx pkg@1.2.3 -p 8080", ["pkg@1.2.3"]],
+    ["bun x pkg@1.2.3 -p 8080", ["pkg@1.2.3"]],
+    ["uv tool run pkg==1.2.3 --from here", ["pkg==1.2.3"]],
+    ["pipx run pkg==1.2.3 --spec file", ["pkg==1.2.3"]],
+    ["pnpm run dlx", []],
+    ["pnpm exec tsx server.ts", []],
+    ["yarn node server.js", []],
+    ["bun run server.ts", []],
+    ["bun server.ts x", []],
+    ["uv run server.py", []],
+    ["uv run --with pkg server.py", []],
+    ["uv tool install pkg", []],
+    ["pipx install pkg", []],
+  ];
+  for (const [line, expected] of cases) assert.deepEqual(packages(line), expected, line);
+});
+
 test("the settings rules know the user settings file when HOME is a symlink", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "vefkit-lint-"));
   const real = path.join(dir, "real");

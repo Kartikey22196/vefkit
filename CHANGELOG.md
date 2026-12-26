@@ -19,6 +19,9 @@ release notes can credit its author.
   `.claude/agents/` that Claude Code skips or reads differently than written: a
   missing `name` or `description`, a wrong `tools` value, an unknown
   `permissionMode`, or a misspelled field (closes #221). By @mehmetalikaner in #277.
+- `vefkit lint`: `mcp/unpinned-package` also checks servers started with
+  `pnpm dlx`, `yarn dlx`, `bun x`, `uv tool run` or `pipx run` (closes #274).
+  By @Kartikey22196 in #PR.
 
 ### Fixed
 
