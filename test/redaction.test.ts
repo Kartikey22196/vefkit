@@ -74,6 +74,7 @@ function buildSamples(): Record<string, RuleSample> {
     "rubygems-key": whole("rubygems" + "_" + rep("0a1b2c3d4e5f6789", 48)),
     "doppler-token": whole("dp" + ".pt." + rep(MIXED, 40)),
     "digitalocean-token": whole("dop_v1_" + rep("0a1b2c3d4e5f6789", 64)),
+    "sentry-token": whole("sntry" + "u_" + rep("0a1b2c3d4e5f6789", 64)),
     "curl-user-password": {
       line: "curl -u " + "admin:" + curlPassword + " https://api.internal/v1/jobs",
       secret: curlPassword,

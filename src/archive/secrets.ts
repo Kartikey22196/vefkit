@@ -272,6 +272,18 @@ export const SECRET_RULES: readonly SecretRule[] = [
     rotate: "https://docs.doppler.com/docs/service-tokens",
   },
   {
+    // The prefixed kinds of https://docs.sentry.io/security-legal-pii/security/token-formats/:
+    // hex for u (personal), a and i (reserved); base64 payload, `_` and 43 characters
+    // for s (organization), m (service account) and c (CLI setup code); 43 characters
+    // for h (agent handoff code). The payload grows with the organization slug or URL,
+    // about 250 characters in all; the limit leaves room and keeps a long line linear.
+    id: "sentry-token",
+    description: "Sentry auth token",
+    regex: /\bsntry(?:[uai]_[a-f0-9]{64}(?![A-Za-z0-9_])|[smc]_[A-Za-z0-9+/=]{1,1000}_[A-Za-z0-9+/]{43}(?![A-Za-z0-9+/=_])|h_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-]))/g,
+    previewPrefix: "sntry",
+    rotate: "https://docs.sentry.io/account/auth-tokens/",
+  },
+  {
     // `cio` and 32 letters and digits with no separator, as crates.io builds
     // it. The fixed length matters: the bare prefix also starts ordinary words.
     id: "crates-io-token",

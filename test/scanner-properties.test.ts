@@ -79,6 +79,7 @@ function buildSamples(): Record<string, Sample> {
     "rubygems-key": { text: "rubygems" + "_" + rep("0a1b2c3d4e5f6789", 48) },
     "doppler-token": { text: "dp" + ".st." + "prod." + rep(MIXED, 40) },
     "digitalocean-token": { text: "dop_v1_" + rep("0a1b2c3d4e5f6789", 64) },
+    "sentry-token": { text: "sntry" + "s_" + rep(MIXED + "+/", 150) + "=_" + rep(MIXED + "+/", 43) },
     "curl-user-password": { text: "curl -u " + "admin:" + curlPassword + " https://api.internal/v1", secret: curlPassword },
     "bearer-token": { text: "Authorization: " + "Bearer " + bearer, secret: bearer },
     "basic-auth-header": { text: "Authorization: " + "Basic " + basic, secret: basic },

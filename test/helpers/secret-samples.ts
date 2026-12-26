@@ -264,6 +264,30 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
     match: ["dop_v1_" + rep("0a1b2c3d4e5f6789", 64), "doo_v1_" + rep("0a1b2c3d4e5f6789", 64), "dor_v1_" + rep("0a1b2c3d4e5f6789", 64)],
     noMatch: ["dop_v1_" + rep("0a1b2c3d4e5f6789", 63), "dox_v1_" + rep("0a1b2c3d4e5f6789", 64), rep("0a1b2c3d4e5f6789", 64)],
   },
+  "sentry-token": {
+    match: [
+      "sntry" + "u_" + rep("0a1b2c3d4e5f6789", 64),
+      "sntry" + "s_" + rep(BASE64, 150) + "=_" + rep(BASE64, 43),
+      "sntry" + "m_" + rep(BASE64, 180) + "_" + rep(BASE64, 43),
+      "sntry" + "c_" + rep(BASE64, 60) + "==_" + rep(BASE64, 43),
+      "sntry" + "h_" + rep(MIXED + "_-", 43),
+      "sntry" + "a_" + rep("0a1b2c3d4e5f6789", 64),
+      "sntry" + "i_" + rep("0a1b2c3d4e5f6789", 64),
+      '{\\"token\\":\\"' + "sntry" + "u_" + rep("0a1b2c3d4e5f6789", 64) + '\\"}',
+      "SENTRY_AUTH_TOKEN=" + "sntry" + "s_" + rep(BASE64, 150) + "_" + rep(BASE64, 43),
+      "token=" + "sntry" + "u_" + rep("0a1b2c3d4e5f6789", 64),
+    ],
+    noMatch: [
+      "sntry" + "u_" + rep("0a1b2c3d4e5f6789", 63),
+      "sntry" + "u_" + rep("0A1B2C3D4E5F6789", 64),
+      "sntry" + "s_" + rep(BASE64, 150),
+      "sntry" + "s_" + rep(BASE64, 150) + "_" + rep(BASE64, 42),
+      "sntry" + "h_" + rep(MIXED + "_-", 42),
+      "sntry" + "x_" + rep("0a1b2c3d4e5f6789", 64),
+      "my" + "sntry" + "u_" + rep("0a1b2c3d4e5f6789", 64),
+      UUID,
+    ],
+  },
   "curl-user-password": {
     match: ["curl -u " + "admin:" + rep(MIXED, 18) + " https://api.internal/v1/jobs"],
     noMatch: [
