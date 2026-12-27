@@ -21,7 +21,7 @@ release notes can credit its author.
   `permissionMode`, or a misspelled field (closes #221). By @mehmetalikaner in #277.
 - `vefkit lint`: `mcp/unpinned-package` also checks servers started with
   `pnpm dlx`, `yarn dlx`, `bun x`, `uv tool run` or `pipx run` (closes #274).
-  By @Kartikey22196 in #PR.
+  By @Kartikey22196 in #283.
 
 ### Fixed
 
